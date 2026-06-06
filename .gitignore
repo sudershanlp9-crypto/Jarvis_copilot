@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+*.egg-info/
+
+# Django
+*.log
+db.sqlite3
+media/
+
+# TTS audio (generated at runtime — don't commit)
+copilot/static/tts/*.mp3
+
+# MediaPipe model file (auto-downloaded at runtime)
+copilot/hand_landmarker.task
+
+# Virtual environment
+venv/
+env/
+.env/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secret — NEVER commit real credentials
+# After cloning, copy settings_example.py to settings.py and fill in your values

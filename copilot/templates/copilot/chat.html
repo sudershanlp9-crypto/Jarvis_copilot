@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate"/>
+<title>Jarvis Copilot</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#0d0d1a;color:#e2e2f0;height:100vh;display:flex;align-items:center;justify-content:center}
+.wrap{width:100%;max-width:820px;height:97vh;display:flex;flex-direction:column;background:#13132a;border-radius:18px;overflow:hidden;border:1px solid #22224a}
+
+/* Header */
+.hdr{display:flex;align-items:center;gap:12px;padding:13px 20px;background:#1a1a36;border-bottom:1px solid #22224a;flex-shrink:0}
+.hicon{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#7c5cbf,#4f8ef7);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.htitle{font-size:17px;font-weight:700;color:#c9b8ff}
+.hsub{font-size:11px;color:#5555aa;margin-top:2px}
+.hright{margin-left:auto;display:flex;align-items:center;gap:14px}
+#dot{width:10px;height:10px;border-radius:50%;background:#333355;transition:background .3s}
+
+/* Wake bar */
+#wbar{display:flex;align-items:center;gap:8px;padding:7px 20px;background:#0f0f22;border-bottom:1px solid #1e1e3a;font-size:12px;color:#5555aa;flex-shrink:0;transition:all .3s}
+#wbar.watch{background:#0f1f0f;border-color:#1e3a1e;color:#5ddc84}
+#wbar.listen{background:#0f0f2f;border-color:#1e1e5a;color:#8888ff}
+#wbar.proc{background:#1f1200;border-color:#3a2000;color:#ffaa44}
+.wdot{width:8px;height:8px;border-radius:50%;background:#333355;flex-shrink:0}
+#wbar.watch .wdot{background:#5ddc84;animation:bl 2s infinite}
+#wbar.listen .wdot{background:#8888ff;animation:bl .5s infinite}
+#wbar.proc .wdot{background:#ffaa44;animation:bl .3s infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.3}}
+#wlabel{flex:1}
+#wtog{background:#1a1a3a;border:1px solid #2e2e5a;color:#8888cc;padding:3px 12px;border-radius:10px;font-size:11px;cursor:pointer}
+
+/* Chat */
+#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+#chat::-webkit-scrollbar{width:5px}
+#chat::-webkit-scrollbar-thumb{background:#22224a;border-radius:3px}
+.row{display:flex;gap:10px;align-items:flex-end;animation:up .2s ease}
+.row.user{flex-direction:row-reverse}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.av.bot{background:linear-gradient(135deg,#7c5cbf,#4f8ef7)}
+.av.user{background:#1e1e38;border:1px solid #2e2e50}
+.bbl{max-width:72%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.bbl.bot{background:#1a1a36;border:1px solid #22224a;border-bottom-left-radius:4px;color:#d8d8f0}
+.bbl.user{background:linear-gradient(135deg,#5a42b0,#3a70e0);border-bottom-right-radius:4px;color:#fff}
+.ts{font-size:10px;color:#333366;margin-top:3px;padding:0 4px}
+.row.user .ts{text-align:right}
+.opnlink{display:inline-block;margin-top:7px;background:#1e1e40;border:1px solid #5555aa;color:#9999ff;padding:3px 12px;border-radius:12px;font-size:12px;text-decoration:none;cursor:pointer}
+.opnlink:hover{background:#2a2a55}
+
+/* Typing dots */
+.tdots{display:flex;gap:5px;align-items:center;padding:14px}
+.tdots span{width:7px;height:7px;border-radius:50%;background:#5555aa;animation:bn 1.2s infinite}
+.tdots span:nth-child(2){animation-delay:.2s}
+.tdots span:nth-child(3){animation-delay:.4s}
+@keyframes bn{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-7px)}}
+
+/* Quick chips */
+.chips{display:flex;gap:7px;padding:8px 16px 4px;flex-wrap:wrap;flex-shrink:0}
+.chip{background:#0f0f22;border:1px solid #2a2a4a;border-radius:14px;padding:4px 12px;font-size:12px;color:#7777aa;cursor:pointer;transition:.15s}
+.chip:hover{background:#1a1a36;color:#c0b0ff;border-color:#7c5cbf}
+
+/* Input */
+.ibar{display:flex;align-items:center;gap:10px;padding:11px 14px;background:#1a1a30;border-top:1px solid #22224a;flex-shrink:0}
+#inp{flex:1;background:#0f0f22;border:1px solid #2a2a4a;border-radius:12px;padding:10px 14px;color:#e2e2f0;font-size:14px;outline:none;font-family:inherit;transition:border-color .2s}
+#inp:focus{border-color:#7c5cbf}
+#inp::placeholder{color:#333366}
+.ibtn{width:42px;height:42px;border-radius:50%;border:1px solid #2a2a4a;background:#1a1a36;color:#9090cc;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;flex-shrink:0}
+.ibtn:hover{background:#22224a;color:#c0b0ff}
+.ibtn.mon{background:#2a0f2f;border-color:#aa2244;color:#ff6688;animation:pu 1s infinite}
+#sbtn{background:linear-gradient(135deg,#5a42b0,#3a70e0);border:none;color:#fff}
+#sbtn:hover{opacity:.88}
+@keyframes pu{0%,100%{box-shadow:0 0 0 0 rgba(170,34,68,.4)}50%{box-shadow:0 0 0 8px rgba(170,34,68,0)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hdr">
+  <div class="hicon">🤖</div>
+  <div>
+    <div class="htitle">Jarvis Copilot</div>
+    <div class="hsub">Say "Jarvis" to wake up — always listening</div>
+  </div>
+  <div class="hright">
+    <div id="dot" title="Connecting..."></div>
+    <a href="/history/" style="font-size:12px;color:#5555aa;text-decoration:none">📜 History</a>
+  </div>
+</div>
+
+<div id="wbar">
+  <div class="wdot"></div>
+  <div id="wlabel">Wake word off — click Enable to start</div>
+  <button id="wtog" onclick="toggleWake()">Enable</button>
+</div>
+
+<div id="chat"></div>
+
+<div class="chips">
+  <span class="chip" onclick="send('time')">⏰ Time</span>
+  <span class="chip" onclick="send('date')">📅 Date</span>
+  <span class="chip" onclick="send('open youtube')">▶ YouTube</span>
+  <span class="chip" onclick="send('open github')">💻 GitHub</span>
+  <span class="chip" onclick="send('open gmail')">📧 Gmail</span>
+  <span class="chip" onclick="send('open cricbuzz')">🏏 Cricbuzz</span>
+  <span class="chip" onclick="send('activate hand gestures')">🖐 Gesture</span>
+  <span class="chip" onclick="send('close all tabs')">✖ Close Tabs</span>
+  <span class="chip" onclick="send('help')">❓ Help</span>
+</div>
+
+<div class="ibar">
+  <button class="ibtn" id="mbtn" onclick="manualMic()">🎤</button>
+  <input type="text" id="inp" placeholder='Say "Jarvis open youtube" or type here...'/>
+  <button class="ibtn" id="sbtn" onclick="send()">➤</button>
+</div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// WEBSOCKET
+// ════════════════════════════════════════════════════════════
+const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+const ws    = new WebSocket(proto + '://' + location.host + '/ws/chat/');
+const dot   = document.getElementById('dot');
+const chat  = document.getElementById('chat');
+const inp   = document.getElementById('inp');
+
+ws.onopen  = () => dot.style.background = '#5ddc84';
+ws.onclose = () => { dot.style.background = '#f75050'; addMsg('bot','Connection lost. Please refresh.'); };
+ws.onerror = () => dot.style.background = '#f75050';
+
+ws.onmessage = (e) => {
+  const d = JSON.parse(e.data);
+  if (d.type === 'user_message') return;
+  removeTyping();
+  addMsg('bot', d.message, d.open_url);
+  speak(d.message);
+  if (d.open_url) {
+    if (d.open_url === '__CLOSE_TABS__') {
+      closeTabs();
+    } else {
+      openTab(d.open_url);
+    }
+  }
+};
+
+// ════════════════════════════════════════════════════════════
+// SEND
+// ════════════════════════════════════════════════════════════
+function send(text) {
+  const msg = (text !== undefined ? text : inp.value).trim();
+  if (!msg || ws.readyState !== WebSocket.OPEN) return;
+  addMsg('user', msg);
+  inp.value = '';
+  showTyping();
+  ws.send(JSON.stringify({message: msg}));
+  unlockSpeech();
+}
+inp.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+
+// ════════════════════════════════════════════════════════════
+// MESSAGES
+// ════════════════════════════════════════════════════════════
+function addMsg(role, text, url) {
+  const row = document.createElement('div');
+  row.className = 'row ' + role;
+  const av = document.createElement('div');
+  av.className = 'av ' + role;
+  av.textContent = role === 'bot' ? '🤖' : '🧑';
+  const col = document.createElement('div');
+  const bbl = document.createElement('div');
+  bbl.className = 'bbl ' + role;
+  bbl.textContent = text;
+  if (url && url !== '__CLOSE_TABS__') {
+    const a = document.createElement('a');
+    a.href = url; a.target = '_blank';
+    a.className = 'opnlink'; a.textContent = '🔗 Click to open';
+    bbl.appendChild(document.createElement('br'));
+    bbl.appendChild(a);
+  }
+  const ts = document.createElement('div');
+  ts.className = 'ts';
+  ts.textContent = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  col.appendChild(bbl); col.appendChild(ts);
+  row.appendChild(av); row.appendChild(col);
+  chat.appendChild(row);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function showTyping() {
+  const r = document.createElement('div');
+  r.className = 'row bot'; r.id = 'typing';
+  r.innerHTML = '<div class="av bot">🤖</div><div class="bbl bot tdots"><span></span><span></span><span></span></div>';
+  chat.appendChild(r);
+  chat.scrollTop = chat.scrollHeight;
+}
+function removeTyping() { const t = document.getElementById('typing'); if (t) t.remove(); }
+
+// ════════════════════════════════════════════════════════════
+// TAB MANAGEMENT
+// Every tab Jarvis opens is stored in _tabs[] so we can close them all later.
+// For close to work: allow popups for 127.0.0.1 in Chrome settings.
+// ════════════════════════════════════════════════════════════
+const _tabs = [];
+
+function openTab(url) {
+  const w = window.open(url, '_blank');
+  if (w && !w.closed) {
+    _tabs.push(w);
+  } else {
+    // Popup blocked — anchor fallback
+    const a = document.createElement('a');
+    a.href = url; a.target = '_blank'; a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+}
+
+function closeTabs() {
+  let closed = 0, blocked = 0;
+  _tabs.forEach(w => {
+    try {
+      if (w && !w.closed) { w.close(); closed++; }
+    } catch(e) { blocked++; }
+  });
+  _tabs.length = 0;
+  if (closed > 0) {
+    addMsg('bot', 'Closed ' + closed + ' tab(s)! Your Jarvis tab is safe.');
+  } else if (blocked > 0) {
+    addMsg('bot', 'Chrome blocked closing tabs. To fix: click the address bar lock icon -> Site Settings -> Popups -> Allow. Then try again.');
+  } else {
+    addMsg('bot', 'No open tabs to close. Open something first with "open youtube" etc.');
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// SPEECH SYNTHESIS (Siri-style instant TTS)
+// ════════════════════════════════════════════════════════════
+const SYN = window.speechSynthesis;
+let VOICE = null;
+let UNLOCKED = false;
+
+function pickVoice() {
+  const vs = SYN ? SYN.getVoices() : [];
+  if (!vs.length) return;
+  VOICE = (
+    vs.find(v => v.name === 'Google UK English Male') ||
+    vs.find(v => v.name === 'Microsoft David - English (United States)') ||
+    vs.find(v => v.name === 'Google US English') ||
+    vs.find(v => v.lang === 'en-US' && v.localService) ||
+    vs.find(v => v.lang.startsWith('en') && v.localService) ||
+    vs.find(v => v.lang.startsWith('en')) ||
+    vs[0]
+  );
+}
+if (SYN && SYN.onvoiceschanged !== undefined) SYN.onvoiceschanged = pickVoice;
+setTimeout(pickVoice, 300);
+
+function unlockSpeech() {
+  if (UNLOCKED || !SYN) return;
+  SYN.cancel();
+  const u = new SpeechSynthesisUtterance('');
+  u.volume = 0;
+  SYN.speak(u);
+  UNLOCKED = true;
+  pickVoice();
+}
+document.addEventListener('click',   unlockSpeech);
+document.addEventListener('keydown', unlockSpeech);
+
+function speak(text) {
+  if (!SYN || !text) return;
+  let t = text
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/[^\x00-\x7F]/g, '')
+    .replace(/[•\-]/g, '')
+    .replace(/\n/g, '. ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!t) return;
+  if (t.length > 220) t = t.slice(0, 220) + '...';
+  SYN.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.rate = 1.0; u.pitch = 1.0; u.volume = 1.0; u.lang = 'en-US';
+  if (VOICE) u.voice = VOICE;
+  setTimeout(() => SYN.speak(u), 120);
+}
+
+// ════════════════════════════════════════════════════════════
+// WAKE WORD ENGINE  "Jarvis ..."
+// ════════════════════════════════════════════════════════════
+const WAKE = ['jarvis','javis','jarwis','jarvas','jarves'];
+const SR   = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+let wakeOn   = false;
+let phase    = 'off';
+let wRecog   = null;
+let cRecog   = null;
+let wTimer   = null;
+
+const wbar   = document.getElementById('wbar');
+const wlabel = document.getElementById('wlabel');
+const wtog   = document.getElementById('wtog');
+
+function setPhase(p) {
+  phase = p;
+  wbar.className = '';
+  if (p === 'off')    { wlabel.textContent = 'Wake word off — click Enable'; wtog.textContent = 'Enable'; }
+  if (p === 'watch')  { wbar.className = 'watch'; wlabel.textContent = 'Listening for "Jarvis"... speak anytime!'; wtog.textContent = 'Disable'; }
+  if (p === 'listen') { wbar.className = 'listen'; wlabel.textContent = 'Jarvis is listening — say your command!'; wtog.textContent = 'Disable'; }
+  if (p === 'proc')   { wbar.className = 'proc'; wlabel.textContent = 'Processing...'; }
+}
+
+function toggleWake() {
+  if (!SR) { alert('Use Google Chrome — Firefox does not support speech recognition!'); return; }
+  wakeOn ? stopWake() : startWake();
+}
+
+function startWake() {
+  wakeOn = true;
+  wlabel.textContent = 'Requesting mic permission...';
+  navigator.mediaDevices.getUserMedia({audio:true})
+    .then(s => {
+      s.getTracks().forEach(t => t.stop());
+      setPhase('watch');
+      watchLoop();
+      addMsg('bot', 'Wake word enabled! Say "Jarvis open YouTube", "Jarvis play Kesariya", "Jarvis what is Python" — I am always listening!');
+    })
+    .catch(() => {
+      wakeOn = false;
+      setPhase('off');
+      addMsg('bot', 'Mic permission denied! Click the mic icon in Chrome address bar and set to Allow.');
+    });
+}
+
+function stopWake() {
+  wakeOn = false;
+  clearTimeout(wTimer);
+  if (wRecog) { try { wRecog.abort(); } catch(e){} wRecog = null; }
+  if (cRecog) { try { cRecog.abort(); } catch(e){} cRecog = null; }
+  setPhase('off');
+}
+
+function watchLoop() {
+  if (!wakeOn) return;
+  if (wRecog) { try { wRecog.abort(); } catch(e){} }
+  wRecog = new SR();
+  wRecog.lang = 'en-IN';
+  wRecog.continuous = true;
+  wRecog.interimResults = true;
+  wRecog.maxAlternatives = 3;
+
+  wRecog.onresult = (e) => {
+    if (phase !== 'watch') return;
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      for (let j = 0; j < e.results[i].length; j++) {
+        const t  = e.results[i][j].transcript.toLowerCase().trim();
+        const ww = WAKE.find(w => t.includes(w));
+        if (!ww) continue;
+        const after = t.slice(t.indexOf(ww) + ww.length).trim();
+        wRecog.abort(); wRecog = null;
+        if (after.length > 2) {
+          handleWakeCmd(after);
+        } else {
+          setPhase('listen');
+          beep();
+          setTimeout(listenCmd, 300);
+        }
+        return;
+      }
+    }
+  };
+  wRecog.onerror = (e) => {
+    if (['no-speech','aborted','network','audio-capture'].includes(e.error)) return;
+  };
+  wRecog.onend = () => {
+    if (wakeOn && phase === 'watch') {
+      clearTimeout(wTimer);
+      wTimer = setTimeout(watchLoop, 700);
+    }
+  };
+  try { wRecog.start(); } catch(e) {}
+}
+
+function listenCmd() {
+  if (!wakeOn) return;
+  if (cRecog) { try { cRecog.abort(); } catch(e){} }
+  cRecog = new SR();
+  cRecog.lang = 'en-IN';
+  cRecog.continuous = false;
+  cRecog.interimResults = false;
+
+  const tout = setTimeout(() => {
+    try { cRecog.abort(); } catch(e){}
+    setPhase('watch'); watchLoop();
+    addMsg('bot', 'I did not hear a command. Say "Jarvis" again!');
+  }, 6000);
+
+  cRecog.onresult = (e) => {
+    clearTimeout(tout);
+    handleWakeCmd(e.results[0][0].transcript.trim());
+  };
+  cRecog.onerror  = () => { clearTimeout(tout); setPhase('watch'); watchLoop(); };
+  cRecog.onend    = () => { clearTimeout(tout); if (wakeOn && phase === 'listen') { setPhase('watch'); watchLoop(); } };
+  try { cRecog.start(); } catch(e) { setPhase('watch'); watchLoop(); }
+}
+
+function handleWakeCmd(cmd) {
+  if (!cmd) { setPhase('watch'); watchLoop(); return; }
+  setPhase('proc');
+  send(cmd);
+  setTimeout(() => { if (wakeOn) { setPhase('watch'); watchLoop(); } }, 3000);
+}
+
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = 'sine';
+    o.frequency.setValueAtTime(900, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(1300, ctx.currentTime + 0.12);
+    g.gain.setValueAtTime(0.18, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+    o.start(ctx.currentTime); o.stop(ctx.currentTime + 0.18);
+  } catch(e){}
+}
+
+// ════════════════════════════════════════════════════════════
+// MANUAL MIC BUTTON
+// ════════════════════════════════════════════════════════════
+let mRecog = null, mOn = false;
+const mbtn = document.getElementById('mbtn');
+
+function manualMic() {
+  if (!SR) { addMsg('bot','Use Chrome — speech not supported here.'); return; }
+  if (mOn) { try { mRecog.stop(); } catch(e){} return; }
+  if (mRecog) { try { mRecog.abort(); } catch(e){} }
+  mRecog = new SR();
+  mRecog.lang = 'en-IN';
+  mRecog.continuous = false;
+  mRecog.interimResults = false;
+
+  mRecog.onstart  = () => { mOn = true;  mbtn.textContent = '⏹'; mbtn.classList.add('mon'); };
+  mRecog.onend    = () => { mOn = false; mbtn.textContent = '🎤'; mbtn.classList.remove('mon'); };
+  mRecog.onresult = (e) => {
+    let t = e.results[0][0].transcript.trim();
+    const ww = WAKE.find(w => t.toLowerCase().startsWith(w + ' '));
+    if (ww) t = t.slice(ww.length).trim();
+    if (t) send(t);
+  };
+  mRecog.onerror  = (e) => {
+    if (e.error === 'not-allowed') addMsg('bot','Mic blocked! Allow mic in Chrome address bar.');
+  };
+  try { mRecog.start(); } catch(e) { addMsg('bot','Could not start mic.'); }
+}
+</script>
+</body>
+</html>

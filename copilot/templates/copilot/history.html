@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Command History — Jarvis</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d0d1a;color:#e2e2f0;font-family:'Segoe UI',sans-serif;min-height:100vh;padding:40px 20px}
+.container{max-width:860px;margin:0 auto}
+.back{display:inline-flex;align-items:center;gap:6px;color:#a0a0ff;text-decoration:none;font-size:14px;margin-bottom:24px;padding:7px 14px;border:1px solid #22224a;border-radius:8px;background:#1a1a36;transition:background .2s}
+.back:hover{background:#22224a}
+h2{font-size:22px;margin-bottom:6px}
+.sub{font-size:13px;color:#5555aa;margin-bottom:24px}
+table{width:100%;border-collapse:collapse}
+thead th{background:#1a1a36;color:#5555aa;padding:10px 14px;text-align:left;border-bottom:1px solid #22224a;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+tbody tr{border-bottom:1px solid #1a1a2e;transition:background .15s}
+tbody tr:hover{background:#1a1a30}
+tbody td{padding:10px 14px;font-size:14px}
+.cmd{color:#a0a0ff;font-family:'Courier New',monospace}
+.resp{color:#9090b0;font-size:12px;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.time{color:#444488;font-size:12px;white-space:nowrap}
+.empty{text-align:center;padding:60px;color:#444488;font-size:15px}
+</style>
+</head>
+<body>
+<div class="container">
+  <a href="/" class="back">← Back to Jarvis</a>
+  <h2>📜 Command History</h2>
+  <p class="sub">Last 20 commands sent to Jarvis</p>
+  {% if logs %}
+  <table>
+    <thead><tr><th>#</th><th>Command</th><th>Response</th><th>Time</th></tr></thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td style="color:#444488">{{ forloop.counter }}</td>
+        <td class="cmd">{{ log.command }}</td>
+        <td class="resp">{{ log.response|truncatechars:80 }}</td>
+        <td class="time">{{ log.timestamp|date:"d M Y, h:i A" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">No commands yet bro. Go talk to Jarvis!</div>
+  {% endif %}
+</div>
+</body>
+</html>
