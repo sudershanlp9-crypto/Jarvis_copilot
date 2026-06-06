@@ -178,7 +178,7 @@ Activate by saying: **"Jarvis activate hand gestures"**
 
 ## 👨‍💻 Developer
 
-**Narsinh Shivaji Sude** (25771)  
+**Sudarshan Laxman Pulgamwar** (25771)  
 BCA T.Y | Dayanand College of Commerce, Latur | 2025-26  
 Project Guide: Prof. Patil P.P
 
